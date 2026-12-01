@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 355
 
     env:
-      LICHESS_BOT_TOKEN: ${{ secrets.LICHESSKEY }}
+      LICHESS_BOT_TOKEN: ${{ secrets.LICHESS_KEY }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:

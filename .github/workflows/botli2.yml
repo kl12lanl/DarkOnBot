@@ -74,22 +74,15 @@ jobs:
       - name: Install Fairy-Stockfish
         run: |
           mkdir -p engines
-          RUN_ID=$(curl -s -H "Accept: application/vnd.github+json" \
-            -H "Authorization: token $GH_TOKEN" \
-            https://api.github.com/repos/fairy-stockfish/Fairy-Stockfish/actions/workflows/release.yml/runs?per_page=1\&branch=master\&status=success \
-            | jq -r '.workflow_runs[0].id')
-          ARTIFACT_URL=$(curl -s -H "Accept: application/vnd.github+json" \
-            -H "Authorization: token $GH_TOKEN" \
-            https://api.github.com/repos/fairy-stockfish/Fairy-Stockfish/actions/runs/$RUN_ID/artifacts \
-
-            | jq -r '.artifacts[] | select(.name | contains("linux-x86-64-modern")) | .archive_download_url')
+          RUN_ID=$(curl -s -H "Accept: application/vnd.github+json" -H "Authorization: token $GH_TOKEN" "https://github.com" | jq -r '.workflow_runs[0].id')
+          ARTIFACT_URL=$(curl -s -H "Accept: application/vnd.github+json" -H "Authorization: token $GH_TOKEN" "https://github.com" | jq -r '.artifacts[] | select(.name | contains("linux-x86-64-modern")) | .archive_download_url')
           curl -L -H "Authorization: token $GH_TOKEN" -o fsf.zip "$ARTIFACT_URL"
           unzip -o fsf.zip -d engines
           mv engines/fairy-stockfish_x86-64-modern engines/fsf
           chmod +x engines/fsf
 
       - name: Inject Secret Token
-        run: sed -i "s/TokenTimeIsBackBuddyss/${{ secrets.LICHESS_KEY }}/g" config.yml
+        run: sed -i "s/TokenTimeIsBackBuddyss/${{ secrets.LICHESSKEY }}/g" config.yml
 
       - name: Cancel previous runs
         run: |
@@ -114,3 +107,4 @@ jobs:
           sleep 21000
           kill -SIGTERM $BOT_PID || true
           wait $BOT_PID
+

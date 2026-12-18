@@ -1,0 +1,45 @@
+name: Run DarkOnBot with AlphaFish v2.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_hours:
+        description: "Сколько часов держать бота онлайн (1-5)"
+        required: true
+        default: "2"
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачиваем репозиторий DarkOnBot
+        uses: actions/checkout@v4
+
+      - name: Скачиваем движок AlphaFish v2.0 из kl12lanl/alphasfish
+        run: |
+          git clone --depth 1 https://github.com alphafish_src
+
+      - name: Устанавливаем Rust и компилируем AlphaFish v2.0 (AVX2 + LTO)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y
+          source "$HOME/.cargo/env"
+          cd alphafish_src
+          RUSTFLAGS="-C target-cpu=native -C lto=fat -C codegen-units=1" cargo build --release
+          cd ..
+          mkdir -p engines
+          cp alphafish_src/target/release/custom_fish_rust engines/alphafish
+          chmod +x engines/alphafish
+          cp alphafish_src/custom_net.nnue engines/custom_net.nnue
+          if [ -f alphafish_src/book.bin ]; then cp alphafish_src/book.bin engines/book.bin; fi
+
+      - name: Устанавливаем Python зависимости DarkOnBot
+        run: |
+          pip install -r requirements.txt
+
+      - name: Запускаем DarkOnBot на Lichess
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+        run: |
+          HOURS="${{ github.event.inputs.duration_hours }}"
+          SECS=$((HOURS * 3600))
+          timeout "${SECS}s" python3 user_interface.py || true

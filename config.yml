@@ -1,350 +1,122 @@
 token: "TokenTimeIsBackBuddyss"  # Lichess OAuth2 Token.
 
-engines:
-  standard:
-    dir: "./engines"
-    name: "sf"
-    ponder: true
-    silence_stderr: false
-    move_overhead_multiplier: 20.0
-    uci_options:
-      Threads: 4
-      Hash: 2508
-      Move Overhead: 100
+               # Токен подставляется автоматически из Secrets при запуске воркфлоу
+url: "https://lichess.org"       # Адрес сервера Lichess
+
+engines:                          # Настройки подключённых шахматных движков
+  standard:                       # Стандартные шахматы (AlphaFish v2.0 Rust NNUE)
+    dir: "./engines"              # Папка с исполняемым файлом движка
+    name: "alphafish"             # Имя бинарника (для Windows: "alphafish.exe")
+    working_dir: "./engines"      # Рабочая папка, откуда движок читает custom_net.nnue и book.bin
+    protocol: "uci"               # Протокол общения UCI
+    ponder: false                 # Отключаем размышления на чужом времени для стабильного блица
+    polyglot:
+      enabled: true               # Включаем внешнюю дебютную книгу BotLi!
+      book:
+        standard:
+          - "./engines/book.bin"  # Путь к основной дебютной книге (можно добавить несколько книг списком)
+      min_weight: 1               # Минимальный вес хода в книге
+      selection: "weighted_random" # Взвешенный случайный выбор для разнообразия дебютов
+      max_depth: 20               # Максимальная глубина игры по книге (в полуходах)
+    draw_or_resign:
+      resign_enabled: true        # Разрешаем сдачу в безнадёжных позициях
+      resign_score: -950          # Порог сдачи (-9.5 пешки)
+      resign_for_egtb_minus_two: true
+      resign_moves: 3             # Количество ходов подряд ниже порога перед сдачей
+      offer_draw_enabled: true    # Разрешаем предложение ничьей в равных эндшпилях
+      offer_draw_score: 0
+      offer_draw_for_egtb_zero: true
+      offer_draw_moves: 10
+      offer_draw_pieces: 10
+    uci_options:                  # Параметры UCI для твоего ядра AlphaFish v2.0
+      Hash: 128                   # Размер хеш-таблицы AtomicTT в МБ
+      Threads: 1                  # 1 чистый поток для максимальной тактической скорости в пуле и блице
+      OwnBook: true               # Включаем также встроенную дебютную книгу внутри самого AlphaFish
+      SyzygyEnabled: true         # Включаем облачные 7-фигурные эндшпильные таблицы Syzygy
     limits:
-      # time: 20.0
-      # depth: 50
-      # nodes: 8000000
-  bullet:
-    dir: "./engines"
-    name: "sf"
-    ponder: true
-    silence_stderr: false
-    move_overhead_multiplier: 21.0
-    uci_options:
-      Threads: 4
-      Hash: 2248
-      Move Overhead: 100
-    limits:
-      # time: 20.0
-      # depth: 50
-      # nodes: 8000000
+      time: 86400                 # Максимальное время на ход (сек)
+      depth: 150                  # Максимальная глубина поиска AlphaFish v2.0 (150 полуходов)
+      nodes: 0                    # Без жёсткого ограничения узлов (работает умный тайм-менеджмент)
 
-  chess960:
-    dir: "./engines"
-    name: "sf"
-    ponder: true
-    silence_stderr: false
-    move_overhead_multiplier: 22.0
-    uci_options:
-      Threads: 4
-      Hash: 2248
-      Move Overhead: 100
-    limits:
-      # time: 20.0
-      # depth: 50
-      # nodes: 8000000
+abort_time: 30                    # Отмена партии, если соперник не делает первый ход 30 сек
+fake_think_time: false            # Без искусственной задержки ходов
+rate_limiting_delay: 0
+move_overhead: 150                # Запас на сетевой пинг до серверов Lichess (150 мс)
+max_takebacks_accepted: 0         # Не принимаем возвраты ходов в рейтинговых играх
+quit_after_all_games_finish: false
 
-  variants:
-    dir: "./engines"
-    name: "fsf"
-    ponder: true
-    silence_stderr: false
-    move_overhead_multiplier: 20.0
-    uci_options:
-      Threads: 4
-      Hash: 4096
-      Move Overhead: 100
-      EvalFile: "horde-28173ddccabe.nnue:racingkings-636b95f085e3.nnue:crazyhouse-8ebf84784ad2.nnue:kingofthehill-978b86d0e6a4.nnue:antichess-dd3cbe53cd4e.nnue:atomic-2cf13ff256cc.nnue:3check-cb5f517c228b.nnue"
-    limits:
-      #time: 20.0
-      #depth: 50
-      #nodes: 5000000
+correspondence:
+  move_time: 60
+  checkin_period: 300
+  disconnect_time: 150
+  ponder: false
 
-syzygy:
-  standard:
-    enabled: true
-    paths:
-      - "./engines/syzygy"
-    max_pieces: 7
-    instant_play: true
-  antichess:
-    enabled: false
-    paths:
-      - "/path/to/antichess/syzygy"
-    max_pieces: 6
-    instant_play: true
-  atomic:
-    enabled: false
-    paths:
-      - "/path/to/atomic/syzygy"
-    max_pieces: 6
-    instant_play: true
-
-gaviota:
-  enabled: false
-  paths:
-    - "/path/to/gaviota"
-  max_pieces: 5
-
-opening_books:
-  enabled: true
-  priority: 900
-  books:
-#   standard:
-#     selection: weighted_random          # Move selection is one of "weighted_random", "uniform_random" or "best_move".
-#     max_depth: 16                       # Half move max depth. (Comment this line for max depth)
-#     names:                              # List of names of books to use if there is no specific book for the time control, white, black or chess960
-#       - DefaultBook    
-    standard_black:
-      selection: weighted_random
- 
-    # max depth : 69 
-      names:
-        - Stay
-        - Win
-        - Black
-    standard_white:
-      selection: weighted_random 
-    # max depth : 69 
-      names:
-        - Stay
-        - White
-        - Black
-        - Optimus
-
-    chess960: 
-      selection: best_move 
-      names: 
-        - Chess960
-    chess960_white: 
-      selection: best_move 
-      names: 
-        - Ches
-        - White1
-        - White2
-
-
-    chess960_black: 
-      selection: best_move 
-      names: 
-        - Ches
-        - Black1
-        - Black2
-        
-    humans: 
-      selection: best_move 
-      names: 
-        - Torma
-        - Titans
-
-online_moves:
-  opening_explorer:
-    enabled: false
-    priority: 300
-    only_without_book: false
-    use_for_variants: true
-    min_time: 20
-    timeout: 5
-    min_games: 10
-    only_with_wins: true
-    selection: "win_rate"
-    anti: true
-    # max_depth: 20
-
-  lichess_cloud:
-    enabled: false
-    priority: 200
-    only_without_book: false
-    min_eval_depth: 20
-    min_time: 10
-    timeout: 3
-    # max_depth: 30
-
-  chessdb:
-    enabled: false                         # Activate online moves from chessdb.cn/queryc_en/
-    priority: 100                         # Priority with which this move source is used. Higher priority is used first.
-    only_without_book: false              # Whether the chessdb should only be used if there is no matching book.
-    min_candidates: 5                     # Minimum number of candidate moves.
-    min_time: 20                          # Time the bot must have at least to use the online move. +10 seconds in games without increment.
-    timeout: 5                            # Time the server has to respond.
-    selection: "best"                     # Move selection is one of "optimal", "best" or "good".
-    max_depth: 30
-    
-  online_egtb:
-    enabled: true
-    min_time: 5
-    timeout: 3
-
-offer_draw:
-  enabled: true
-  score: 20
-  consecutive_moves: 5
-  min_game_length: 31
-  against_humans: false
-
-resign:
-  enabled: true
-  score: -1000
-  consecutive_moves: 6
-  against_humans: false
-
-
-
-challenge:
-  enabled: true
-  concurrency: 4
+challenge:                        # Правила приёма входящих вызовов
+  concurrency: 1                  # Играем 1 партию одновременно для максимальной силы расчёта
+  sort_by: "best"                 # Приоритет самым сильным соперникам
+  preference: "none"
+  accept_bot: true                # Принимаем вызовы от других ботов Lichess
+  only_bot: false                 # Принимаем вызовы и от людей, и от ботов
+  max_increment: 180
+  min_increment: 0
+  max_base: 3600
+  min_base: 0
+  max_days: 14
+  min_days: 1
   variants:
     - standard
-    - chess960
-    - kingOfTheHill
-    - threeCheck
-    - antichess
-    - atomic
-    - horde
-    - racingKings
-    - crazyhouse
   time_controls:
     - bullet
     - blitz
     - rapid
     - classical
-    - correspondence
-  bullet_with_increment_only: false
-  bot_modes:
-    - rated
+  modes:
     - casual
-  human_modes:
     - rated
-    - casual
+  block_list: []
+  allow_list: []
+  recent_bot_challenge_age: 60
+  max_recent_bot_challenges: 2
+  bullet_requires_increment: false
+  max_simultaneous_games_per_user: 1
 
-matchmaking:
+greeting:                         # Сообщения бота в чате партии
+  hello: "Привет! Я DarkOnBot на движке AlphaFish v2.0 (Rust 64-Bit Magic Bitboards + NNUE). Удачи в партии!"
+  goodbye: "Спасибо за отличную партию! Удачи!"
+  hello_spectators: "Добро пожаловать! Играет AlphaFish v2.0 (Rust + NNUE)."
+  goodbye_spectators: "Партия окончена. Спасибо за просмотр!"
+
+pgn_directory: "game_records"     # Папка для сохранения всех сыгранных партий в PGN
+
+matchmaking:                      # Автоматический поиск соперников на Lichess
   allow_matchmaking: true
-  challenge_timeout: 5
-  opponent_rating_difference: 2000
+  allow_during_games: false
+  challenge_variant: "standard"
+  challenge_timeout: 30
+  challenge_initial_time:
+    - 60
+    - 180
+  challenge_increment:
+    - 0
+    - 2
+  challenge_days:
+    - 1
+  opponent_min_rating: 1800
+  opponent_max_rating: 2900
+  rating_preference: "none"
   opponent_allow_tos_violation: false
-  challenge_mode: rated
-  timeout: 30
-  delay: 30
-  selection: weighted_random
-  types:
-    bullet_0_5:
-      enabled: true
-      tc: "0.5+0"      # 30 Sekunden ohne Inkrement
-      weight: 100
-      variant: standard
-    bullet_1_0:
-      enable: true
-      tc: "1+0"        # 1 Minute ohne Inkrement
-      weight: 100
-      variant: standard
-    blitz_3_0:
-      enabled: true
-      tc: "3+0"
-      weight: 100
-      variant: standard
-    blitz_5_0:
-      enabled: true
-      tc: "5+0"
-      weight: 100
-      variant: standard
-    rapid_10_0:
-      enabled: true
-      tc: "10+0"
-      weight: 100
-      variant: standard
-    classical_30_0:
-      enabled: true
-      tc: "30+0"
-      weight: 1
-      variant: standard
-    bullet_chess960:
-      enabled: true
-      tc: "1+0"
-      weight: 50
-      variant: chess960
-    blitz_chess960:
-      enabled: true
-      tc: "3+0"
-      weight: 100
-      variant: chess960
-    bullet_crazyhouse:
-      enabled: true
-      tc: "1+0"
-      weight: 100
-      variant: crazyhouse
-    blitz_crazyhouse:
-      enabled: true
-      tc: "3+0"
-      weight: 100
-      variant: crazyhouse
-    bullet_threeCheck:
-      enabled: true
-      tc: "1+0"
-      weight: 100
-      variant: threeCheck
-    blitz_threeCheck:
-      enabled: true
-      tc: "3+0"
-      weight: 100
-      variant: threeCheck
-    bullet_kingOfTheHill:
-      enabled: true
-      tc: "1+0"
-      weight: 100
-      variant: kingOfTheHill
-    blitz_kingOfTheHill:
-      enabled: true
-      tc: "3+0"
-      weight: 100
-      variant: kingOfTheHill
-    bullet_atomic:
-      enabled: true
-      tc: "1+0"
-      weight: 100
-      variant: atomic      
-    blitz_atomic:
-      enabled: true
-      tc: "3+0"
-      weight: 100
-      variant: atomic
-    bullet_racingKings:
-      enabled: true
-      tc: "1+0"
-      weight: 100
-      variant: racingKings
-    blitz_racingKings:
-      enabled: true
-      tc: "3+0"
-      weight: 100
-      variant: racingKings
-    bullet_antichess:
-      enabled: true
-      tc: "1+0" 
-      weight: 100
-      variant: antichess 
-    blitz_antichess:
-      enabled: true
-      tc: "3+0" 
-      weight: 100
-      variant: antichess 
-    bullet_horde:
-      enabled: true
-      tc: "1+0" 
-      weight: 100
-      variant: horde
-    blitz_horde:
-      enabled: true
-      tc: "3+0" 
-      weight: 100
-      variant: horde
-
+  challenge_mode: "rated"
+  challenge_filter: "none"
+  block_list: []
+  include_challenge_block_list: true
+  overrides: {}
 
 messages:
-  greeting: "Hey! I am {me} running on {engine}.Type !assist my commands. @DarkOnCrack is my baby! <3"
-  goodbye: "Good game! Any suggestions? Message @DarkOnCrack"
-  greeting_spectators: "Hey, I'm running on {engine} .Type !help for a list of commands. @DarkOnCrack is my baby! <3"
-  goodbye_spectators: "Thanks For watching!"
+  greeting: "Привет! Удачи в игре!"
+  goodbye: "Спасибо за игру!"
+  greeting_spectators: "Привет зрителям!"
+  goodbye_spectators: "Всем пока!"
+
 
 
 books:

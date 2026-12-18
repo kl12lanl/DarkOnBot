@@ -26,7 +26,7 @@ engines:                          # Настройки подключённых 
       offer_draw_for_egtb_zero: true
       offer_draw_moves: 10
       offer_draw_pieces: 10
-    uci_options:                  # Параметры UCI для твоего ядра AlphaFish v2.0
+    uci_options:                  # Параметры UCI для ядра AlphaFish v2.0
       Hash: 128
       Threads: 1
       OwnBook: true
@@ -36,14 +36,20 @@ engines:                          # Настройки подключённых 
       depth: 150
       nodes: 0
 
-syzygy:                           # Обязательная секция локальных баз Syzygy для config.py в BotLi
-  enabled: false                  # Локальные файлы отключены (AlphaFish сам использует облако 7-men Syzygy)
+syzygy:                           # Обязательная секция локальных баз Syzygy для config.py
+  enabled: false                  # Локальные файлы отключены (AlphaFish использует облако 7-men Syzygy)
   paths:
     - "./syzygy"
   max_pieces: 7
   instant_play: true
 
-online_moves:                     # Обязательная секция облачных баз/дебютов для config.py в BotLi
+gaviota:                          # Обязательная секция эндшпильных баз Gaviota для config.py
+  enabled: false
+  paths:
+    - "./gaviota"
+  max_pieces: 5
+
+online_moves:                     # Обязательная секция облачных баз/дебютов для config.py
   max_out_of_book_moves: 10
   max_retries: 2
   max_depth: 20

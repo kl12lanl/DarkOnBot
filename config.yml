@@ -1,6 +1,4 @@
-token: "TokenTimeIsBackBuddyss"  # Lichess OAuth2 Token.
-
-               # Токен подставляется автоматически из Secrets при запуске воркфлоу
+token: "ENV_TOKEN"                # Токен подставляется автоматически из Secrets при запуске воркфлоу
 url: "https://lichess.org"       # Адрес сервера Lichess
 
 engines:                          # Настройки подключённых шахматных движков
@@ -11,38 +9,76 @@ engines:                          # Настройки подключённых 
     protocol: "uci"               # Протокол общения UCI
     ponder: false                 # Отключаем размышления на чужом времени для стабильного блица
     polyglot:
-      enabled: true               # Включаем внешнюю дебютную книгу BotLi!
+      enabled: true               # Включаем внешнюю дебютную книгу BotLi
       book:
         standard:
-          - "./engines/book.bin"  # Путь к основной дебютной книге (можно добавить несколько книг списком)
-      min_weight: 1               # Минимальный вес хода в книге
-      selection: "weighted_random" # Взвешенный случайный выбор для разнообразия дебютов
-      max_depth: 20               # Максимальная глубина игры по книге (в полуходах)
+          - "./engines/book.bin"
+      min_weight: 1
+      selection: "weighted_random"
+      max_depth: 20
     draw_or_resign:
-      resign_enabled: true        # Разрешаем сдачу в безнадёжных позициях
-      resign_score: -950          # Порог сдачи (-9.5 пешки)
+      resign_enabled: true
+      resign_score: -950
       resign_for_egtb_minus_two: true
-      resign_moves: 3             # Количество ходов подряд ниже порога перед сдачей
-      offer_draw_enabled: true    # Разрешаем предложение ничьей в равных эндшпилях
+      resign_moves: 3
+      offer_draw_enabled: true
       offer_draw_score: 0
       offer_draw_for_egtb_zero: true
       offer_draw_moves: 10
       offer_draw_pieces: 10
     uci_options:                  # Параметры UCI для твоего ядра AlphaFish v2.0
-      Hash: 128                   # Размер хеш-таблицы AtomicTT в МБ
-      Threads: 1                  # 1 чистый поток для максимальной тактической скорости в пуле и блице
-      OwnBook: true               # Включаем также встроенную дебютную книгу внутри самого AlphaFish
-      SyzygyEnabled: true         # Включаем облачные 7-фигурные эндшпильные таблицы Syzygy
+      Hash: 128
+      Threads: 1
+      OwnBook: true
+      SyzygyEnabled: true
     limits:
-      time: 86400                 # Максимальное время на ход (сек)
-      depth: 150                  # Максимальная глубина поиска AlphaFish v2.0 (150 полуходов)
-      nodes: 0                    # Без жёсткого ограничения узлов (работает умный тайм-менеджмент)
+      time: 86400
+      depth: 150
+      nodes: 0
 
-abort_time: 30                    # Отмена партии, если соперник не делает первый ход 30 сек
-fake_think_time: false            # Без искусственной задержки ходов
+syzygy:                           # Обязательная секция локальных баз Syzygy для config.py в BotLi
+  enabled: false                  # Локальные файлы отключены (AlphaFish сам использует облако 7-men Syzygy)
+  paths:
+    - "./syzygy"
+  max_pieces: 7
+  instant_play: true
+
+online_moves:                     # Обязательная секция облачных баз/дебютов для config.py в BotLi
+  max_out_of_book_moves: 10
+  max_retries: 2
+  max_depth: 20
+  chessdb_book:
+    enabled: false
+    min_time: 20
+    move_quality: "good"
+    min_depth: 20
+    contribute: false
+  lichess_cloud_analysis:
+    enabled: false
+    min_time: 20
+    move_quality: "good"
+    max_score_difference: 50
+    min_depth: 20
+    min_knodes: 0
+  lichess_opening_explorer:
+    enabled: false
+    min_time: 20
+    source: "masters"
+    player_name: ""
+    sort: "winrate"
+    min_games: 10
+  online_egtb:
+    enabled: false
+    min_time: 20
+    max_pieces: 7
+    source: "lichess"
+    move_quality: "best"
+
+abort_time: 30
+fake_think_time: false
 rate_limiting_delay: 0
-move_overhead: 150                # Запас на сетевой пинг до серверов Lichess (150 мс)
-max_takebacks_accepted: 0         # Не принимаем возвраты ходов в рейтинговых играх
+move_overhead: 150
+max_takebacks_accepted: 0
 quit_after_all_games_finish: false
 
 correspondence:
@@ -51,12 +87,12 @@ correspondence:
   disconnect_time: 150
   ponder: false
 
-challenge:                        # Правила приёма входящих вызовов
-  concurrency: 1                  # Играем 1 партию одновременно для максимальной силы расчёта
-  sort_by: "best"                 # Приоритет самым сильным соперникам
+challenge:
+  concurrency: 1
+  sort_by: "best"
   preference: "none"
-  accept_bot: true                # Принимаем вызовы от других ботов Lichess
-  only_bot: false                 # Принимаем вызовы и от людей, и от ботов
+  accept_bot: true
+  only_bot: false
   max_increment: 180
   min_increment: 0
   max_base: 3600
@@ -80,15 +116,15 @@ challenge:                        # Правила приёма входящих
   bullet_requires_increment: false
   max_simultaneous_games_per_user: 1
 
-greeting:                         # Сообщения бота в чате партии
+greeting:
   hello: "Привет! Я DarkOnBot на движке AlphaFish v2.0 (Rust 64-Bit Magic Bitboards + NNUE). Удачи в партии!"
   goodbye: "Спасибо за отличную партию! Удачи!"
   hello_spectators: "Добро пожаловать! Играет AlphaFish v2.0 (Rust + NNUE)."
   goodbye_spectators: "Партия окончена. Спасибо за просмотр!"
 
-pgn_directory: "game_records"     # Папка для сохранения всех сыгранных партий в PGN
+pgn_directory: "game_records"
 
-matchmaking:                      # Автоматический поиск соперников на Lichess
+matchmaking:
   allow_matchmaking: true
   allow_during_games: false
   challenge_variant: "standard"
@@ -118,7 +154,7 @@ messages:
   goodbye_spectators: "Всем пока!"
 
 
-
+  
 books:
   Torma: "./engines/Torma.bin"
   Optimus: "./engines/OPTIMUS2502.bin"

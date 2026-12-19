@@ -21,10 +21,10 @@ jobs:
           repository: kl12lanl/alphasfish
           path: alphafish_src
 
-      - name: Компилируем ./engines/alphafish (AVX2 + LTO)
+      - name: Компилируем ./engines/alphafish (AVX2 + Opt-Level 3)
         run: |
           cd alphafish_src
-          RUSTFLAGS="-C target-cpu=native -C lto=fat -C codegen-units=1" cargo build --release
+          RUSTFLAGS="-C target-cpu=native -C opt-level=3" cargo build --release
           cd ..
           mkdir -p engines
           cp alphafish_src/target/release/custom_fish_rust engines/alphafish

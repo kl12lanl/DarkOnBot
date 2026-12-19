@@ -16,16 +16,6 @@ engines:                          # Настройки подключённых 
       min_weight: 1
       selection: "weighted_random"
       max_depth: 20
-    draw_or_resign:
-      resign_enabled: true
-      resign_score: -950
-      resign_for_egtb_minus_two: true
-      resign_moves: 3
-      offer_draw_enabled: true
-      offer_draw_score: 0
-      offer_draw_for_egtb_zero: true
-      offer_draw_moves: 10
-      offer_draw_pieces: 10
     uci_options:                  # Параметры UCI для ядра AlphaFish v2.0
       Hash: 128
       Threads: 1
@@ -49,7 +39,7 @@ gaviota:                          # Обязательная секция энд
     - "./gaviota"
   max_pieces: 5
 
-opening_books:                    # Обязательная корневая секция дебютных книг для config.py
+opening_books:                    # Обязательная корневая секция дебютных книг
   enabled: true
   priority: 400
   books:
@@ -89,6 +79,20 @@ online_moves:                     # Обязательная секция обл
     max_pieces: 7
     source: "lichess"
     move_quality: "best"
+
+offer_draw:                       # Обязательная корневая секция предложения ничьей
+  enabled: true
+  score: 0
+  consecutive_moves: 10
+  min_game_length: 30
+  against_humans: true
+  min_piece_count: 10
+
+resign:                           # Обязательная корневая секция сдачи партии
+  enabled: true
+  score: -950
+  consecutive_moves: 3
+  against_humans: true
 
 abort_time: 30
 fake_think_time: false

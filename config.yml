@@ -56,7 +56,7 @@ opening_books:                    # Секция дебютных книг (па
 books:                            # Корневой словарь путей к дебютным книгам
   book: "./engines/book.bin"
 
-online_moves:                     # Секция облачных баз/дебютов
+online_moves:                     # Секция облачных баз/дебютов (исправлено имя opening_explorer)
   max_out_of_book_moves: 10
   max_retries: 2
   max_depth: 20
@@ -73,7 +73,7 @@ online_moves:                     # Секция облачных баз/деб�
     max_score_difference: 50
     min_depth: 20
     min_knodes: 0
-  lichess_opening_explorer:
+  opening_explorer:
     enabled: false
     min_time: 20
     source: "masters"

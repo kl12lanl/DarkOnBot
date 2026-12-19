@@ -36,20 +36,30 @@ engines:                          # Настройки подключённых 
       depth: 150
       nodes: 0
 
-syzygy:                           # Обязательная секция локальных баз Syzygy для config.py
+syzygy:                           # Обязательная секция локальных баз Syzygy
   enabled: false                  # Локальные файлы отключены (AlphaFish использует облако 7-men Syzygy)
   paths:
     - "./syzygy"
   max_pieces: 7
   instant_play: true
 
-gaviota:                          # Обязательная секция эндшпильных баз Gaviota для config.py
+gaviota:                          # Обязательная секция эндшпильных баз Gaviota
   enabled: false
   paths:
     - "./gaviota"
   max_pieces: 5
 
-online_moves:                     # Обязательная секция облачных баз/дебютов для config.py
+opening_books:                    # Обязательная корневая секция дебютных книг для config.py
+  enabled: true
+  priority: 400
+  books:
+    standard:
+      - "./engines/book.bin"
+  min_weight: 1
+  selection: "weighted_random"
+  max_depth: 20
+
+online_moves:                     # Обязательная секция облачных баз/дебютов
   max_out_of_book_moves: 10
   max_retries: 2
   max_depth: 20
@@ -158,4 +168,3 @@ messages:
   goodbye: "Спасибо за игру!"
   greeting_spectators: "Привет зрителям!"
   goodbye_spectators: "Всем пока!"
-  

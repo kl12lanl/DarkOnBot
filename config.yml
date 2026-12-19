@@ -39,7 +39,7 @@ gaviota:                          # Обязательная секция энд
     - "./gaviota"
   max_pieces: 5
 
-opening_books:                    # Обязательная корневая секция дебютных книг
+opening_books:                    # Секция настроек дебютных книг
   enabled: true
   priority: 400
   books:
@@ -48,6 +48,10 @@ opening_books:                    # Обязательная корневая с
   min_weight: 1
   selection: "weighted_random"
   max_depth: 20
+
+books:                            # Обязательная корневая секция путей к дебютным книгам для config.py
+  standard:
+    - "./engines/book.bin"
 
 online_moves:                     # Обязательная секция облачных баз/дебютов
   max_out_of_book_moves: 10

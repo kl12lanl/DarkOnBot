@@ -21,10 +21,8 @@ jobs:
           repository: kl12lanl/alphasfish
           path: alphafish_src
 
-      - name: Устанавливаем Rust и компилируем ./engines/alphafish (AVX2 + LTO)
+      - name: Компилируем ./engines/alphafish (AVX2 + LTO)
         run: |
-          curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y
-          source "$HOME/.cargo/env"
           cd alphafish_src
           RUSTFLAGS="-C target-cpu=native -C lto=fat -C codegen-units=1" cargo build --release
           cd ..
@@ -42,7 +40,7 @@ jobs:
         env:
           LICHESS_TOKEN: ${{ secrets.LICHESS_KEY }}
         run: |
-          sed -i "s|ENV_TOKEN|${LICHESS_TOKEN}|g" config.yml
+          sed -i "s|ENV_TOKEN|${LICHESS_KEY}|g" config.yml
           HOURS="${{ github.event.inputs.duration_hours }}"
           SECS=$((HOURS * 3600))
           timeout "${SECS}s" python3 -u user_interface.py --upgrade matchmaking || true

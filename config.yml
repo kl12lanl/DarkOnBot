@@ -56,23 +56,10 @@ opening_books:                    # Секция дебютных книг (па
 books:                            # Корневой словарь путей к дебютным книгам
   book: "./engines/book.bin"
 
-online_moves:                     # Секция облачных баз/дебютов (исправлено имя opening_explorer)
+online_moves:                     # Секция облачных баз/дебютов (точные имена подразделов BotLi)
   max_out_of_book_moves: 10
   max_retries: 2
   max_depth: 20
-  chessdb_book:
-    enabled: false
-    min_time: 20
-    move_quality: "good"
-    min_depth: 20
-    contribute: false
-  lichess_cloud_analysis:
-    enabled: false
-    min_time: 20
-    move_quality: "good"
-    max_score_difference: 50
-    min_depth: 20
-    min_knodes: 0
   opening_explorer:
     enabled: false
     min_time: 20
@@ -80,6 +67,19 @@ online_moves:                     # Секция облачных баз/деб�
     player_name: ""
     sort: "winrate"
     min_games: 10
+  chessdb:
+    enabled: false
+    min_time: 20
+    move_quality: "good"
+    min_depth: 20
+    contribute: false
+  cloud_analysis:
+    enabled: false
+    min_time: 20
+    move_quality: "good"
+    max_score_difference: 50
+    min_depth: 20
+    min_knodes: 0
   online_egtb:
     enabled: false
     min_time: 20

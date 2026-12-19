@@ -16,9 +16,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Скачиваем движок AlphaFish v2.0 из kl12lanl/alphasfish
-        run: |
-          REPO_URL="https://github.com"
-          git clone --depth 1 "$REPO_URL" alphafish_src
+        uses: actions/checkout@v4
+        with:
+          repository: kl12lanl/alphasfish
+          path: alphafish_src
 
       - name: Устанавливаем Rust и компилируем ./engines/alphafish (AVX2 + LTO)
         run: |
@@ -39,9 +40,9 @@ jobs:
 
       - name: Подставляем LICHESS_TOKEN в config.yml и запускаем DarkOnBot
         env:
-          LICHESS_TOKEN: ${{ secrets.LICHESS_KEY}}
+          LICHESS_TOKEN: ${{ secrets.LICHESS_KEY }}
         run: |
-          sed -i "s|ENV_TOKEN|${LICHESS_KEY}|g" config.yml
+          sed -i "s|ENV_TOKEN|${LICHESS_TOKEN}|g" config.yml
           HOURS="${{ github.event.inputs.duration_hours }}"
           SECS=$((HOURS * 3600))
           timeout "${SECS}s" python3 -u user_interface.py --upgrade matchmaking || true

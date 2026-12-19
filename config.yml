@@ -28,18 +28,20 @@ engines:                          # Настройки подключённых 
       depth: 150
       nodes: 0
 
-syzygy:                           # Обязательная секция локальных баз Syzygy
-  enabled: false                  # Локальные файлы отключены (AlphaFish использует облако 7-men Syzygy)
-  paths:
-    - "./syzygy"
-  max_pieces: 7
-  instant_play: true
+syzygy:                           # Секция локальных баз Syzygy с подразделом standard
+  standard:
+    enabled: false                # Локальные файлы отключены (AlphaFish сам использует облако 7-men Syzygy)
+    paths:
+      - "./syzygy"
+    max_pieces: 7
+    instant_play: true
 
-gaviota:                          # Обязательная секция эндшпильных баз Gaviota
-  enabled: false
-  paths:
-    - "./gaviota"
-  max_pieces: 5
+gaviota:                          # Секция эндшпильных баз Gaviota с подразделом standard
+  standard:
+    enabled: false
+    paths:
+      - "./gaviota"
+    max_pieces: 5
 
 opening_books:                    # Секция настроек дебютных книг
   enabled: true

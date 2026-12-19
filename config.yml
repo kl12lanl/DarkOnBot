@@ -158,20 +158,4 @@ messages:
   goodbye: "Спасибо за игру!"
   greeting_spectators: "Привет зрителям!"
   goodbye_spectators: "Всем пока!"
-
-
   
-books:
-  Torma: "./engines/Torma.bin"
-  Optimus: "./engines/OPTIMUS2502.bin"
-  Black: "./engines/Optical.bin"
-  Win: "./engines/win.bin"
-  White: "./engines/white.bin"
-  Titans: "./engines/Titans.bin"
-  Stay: "./engines/terimakichud.bin"
-  Chess960: "./engines/merged.bin"
-  Ches: "./engines/book.bin"
-  White1: "./engines/lila1.bin"
-  White2: "./engines/lila2.bin"
-  Black1: "./engines/scala1.bin"
-  Black2: "./engines/scala2.bin"

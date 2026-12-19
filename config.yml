@@ -8,6 +8,8 @@ engines:                          # Настройки подключённых 
     working_dir: "./engines"      # Рабочая папка, откуда движок читает custom_net.nnue и book.bin
     protocol: "uci"               # Протокол общения UCI
     ponder: false                 # Отключаем размышления на чужом времени для стабильного блица
+    silence_stderr: false         # Обязательное поле для _get_engine_configs в BotLi
+    move_overhead_multiplier: 1.0 # Множитель сетевой задержки для BotLi
     polyglot:
       enabled: true               # Включаем внешнюю дебютную книгу BotLi
       book:

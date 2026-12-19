@@ -36,27 +36,27 @@ syzygy:                           # Секция локальных баз Syzyg
     max_pieces: 7
     instant_play: true
 
-gaviota:                          # Секция эндшпильных баз Gaviota (enabled и paths в корне)
+gaviota:                          # Секция эндшпильных баз Gaviota
   enabled: false
   paths:
     - "./gaviota"
   max_pieces: 5
 
-opening_books:                    # Секция настроек дебютных книг
+opening_books:                    # Секция дебютных книг (параметры внутри standard)
   enabled: true
   priority: 400
   books:
     standard:
-      - "./engines/book.bin"
-  min_weight: 1
-  selection: "weighted_random"
-  max_depth: 20
+      selection: "weighted_random"
+      max_depth: 20
+      min_weight: 1
+      names:
+        - "book"
 
-books:                            # Обязательная корневая секция путей к дебютным книгам для config.py
-  standard:
-    - "./engines/book.bin"
+books:                            # Корневой словарь путей к дебютным книгам
+  book: "./engines/book.bin"
 
-online_moves:                     # Обязательная секция облачных баз/дебютов
+online_moves:                     # Секция облачных баз/дебютов
   max_out_of_book_moves: 10
   max_retries: 2
   max_depth: 20
@@ -87,7 +87,7 @@ online_moves:                     # Обязательная секция обл
     source: "lichess"
     move_quality: "best"
 
-offer_draw:                       # Обязательная корневая секция предложения ничьей
+offer_draw:                       # Секция предложения ничьей
   enabled: true
   score: 0
   consecutive_moves: 10
@@ -95,7 +95,7 @@ offer_draw:                       # Обязательная корневая с
   against_humans: true
   min_piece_count: 10
 
-resign:                           # Обязательная корневая секция сдачи партии
+resign:                           # Секция сдачи партии
   enabled: true
   score: -950
   consecutive_moves: 3

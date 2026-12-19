@@ -38,7 +38,7 @@ jobs:
 
       - name: Запускаем DarkOnBot на Lichess
         env:
-          LICHESS_TOKEN: ${{ secrets..LICHESS_KEY }}
+          LICHESS_TOKEN: ${{ secrets.LICHESS_KEY }}
         run: |
           HOURS="${{ github.event.inputs.duration_hours }}"
           SECS=$((HOURS * 3600))

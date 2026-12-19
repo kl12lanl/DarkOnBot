@@ -30,18 +30,17 @@ engines:                          # Настройки подключённых 
 
 syzygy:                           # Секция локальных баз Syzygy с подразделом standard
   standard:
-    enabled: false                # Локальные файлы отключены (AlphaFish сам использует облако 7-men Syzygy)
+    enabled: false                # Локальные файлы отключены (AlphaFish использует облако 7-men Syzygy)
     paths:
       - "./syzygy"
     max_pieces: 7
     instant_play: true
 
-gaviota:                          # Секция эндшпильных баз Gaviota с подразделом standard
-  standard:
-    enabled: false
-    paths:
-      - "./gaviota"
-    max_pieces: 5
+gaviota:                          # Секция эндшпильных баз Gaviota (enabled и paths в корне)
+  enabled: false
+  paths:
+    - "./gaviota"
+  max_pieces: 5
 
 opening_books:                    # Секция настроек дебютных книг
   enabled: true

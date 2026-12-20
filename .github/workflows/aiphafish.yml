@@ -75,32 +75,51 @@ jobs:
               "contribute": False,
               "max_pieces": 7,
               "source": "lichess",
+              "bullet_with_increment_only": False,
+              "bot_modes": ["casual", "rated"],
+              "human_modes": ["casual", "rated"],
           }
 
-          for _ in range(50):
+          last_sec, last_key = None, None
+
+          for _ in range(100):
               try:
                   with open("config.yml", "w", encoding="utf-8") as f:
                       yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)
                   Config.from_yaml("config.yml")
                   print("[OK] config.yml полностью прошёл валидацию!")
                   break
-              except RuntimeError as e:
+              except (RuntimeError, TypeError) as e:
                   msg = str(e)
                   print(f"[AUTO-FIX] {msg}")
+                  if isinstance(e, TypeError) and last_sec and last_key:
+                      if "list" in msg:
+                          cfg[last_sec][last_key] = ["casual", "rated"] if "mode" in last_key else []
+                      elif "dict" in msg:
+                          cfg[last_sec][last_key] = {}
+                      elif "str" in msg:
+                          cfg[last_sec][last_key] = "none"
+                      elif "int" in msg:
+                          cfg[last_sec][last_key] = 0
+                      continue
+
                   m = re.search(r'`online_moves` `(\w+)` field `(\w+)`', msg)
                   if m:
                       sub, key = m.group(1), m.group(2)
                       cfg.setdefault("online_moves", {}).setdefault(sub, {})[key] = defaults.get(key, False)
+                      last_sec, last_key = None, None
                       continue
                   m2 = re.search(r'required `(\w+)` subsection `(\w+)`', msg)
                   if m2:
                       sec, sub = m2.group(1), m2.group(2)
                       cfg.setdefault(sec, {})[sub] = defaults.get(sub, False)
+                      last_sec, last_key = sec, sub
                       continue
                   m3 = re.search(r'required section `(\w+)`', msg)
                   if m3:
                       sec = m3.group(1)
                       cfg[sec] = {}
+                      last_sec, last_key = None, None
                       continue
                   raise
           EOF

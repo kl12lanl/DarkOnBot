@@ -58,7 +58,7 @@ books:                            # Словарь путей ко всем де
   main_book: "./engines/book.bin"
   perfect_book: "./engines/book.bin"
 
-online_moves:                     # Секция облачных баз/дебютов (добавлено поле min_eval_depth)
+online_moves:                     # Секция облачных баз/дебютов (полный набор полей BotLi)
   max_out_of_book_moves: 10
   max_retries: 2
   max_depth: 20
@@ -78,17 +78,6 @@ online_moves:                     # Секция облачных баз/деб�
     max_depth: 20
     max_moves: 20
     anti: false
-  chessdb:
-    enabled: false
-    priority: 200
-    timeout: 5
-    min_time: 20
-    move_quality: "good"
-    min_depth: 20
-    contribute: false
-    only_without_book: false
-    max_depth: 20
-    max_moves: 20
   lichess_cloud:
     enabled: false
     priority: 100
@@ -99,6 +88,18 @@ online_moves:                     # Секция облачных баз/деб�
     min_depth: 20
     min_eval_depth: 20
     min_knodes: 0
+    only_without_book: false
+    max_depth: 20
+    max_moves: 20
+  chessdb:
+    enabled: false
+    priority: 200
+    timeout: 5
+    min_time: 20
+    move_quality: "good"
+    min_depth: 20
+    min_candidates: 1
+    contribute: false
     only_without_book: false
     max_depth: 20
     max_moves: 20

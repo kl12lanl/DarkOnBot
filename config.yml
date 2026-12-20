@@ -5,7 +5,7 @@ engines:                          # Настройки подключённых 
   standard:                       # Стандартные шахматы (AlphaFish v2.0 Rust NNUE)
     dir: "./engines"              # Папка с исполняемым файлом движка
     name: "alphafish"             # Имя бинарника (для Windows: "alphafish.exe")
-    working_dir: "./engines"      # Рабочая папка, откуда движок читает custom_net.nnue и книги
+    working_dir: "./engines"      # Рабочая папка, откуда движок читает custom_net.nnue и book.bin
     protocol: "uci"               # Протокол общения UCI
     ponder: false                 # Отключаем размышления на чужом времени для стабильного блица
     silence_stderr: false         # Обязательное поле для _get_engine_configs в BotLi
@@ -58,7 +58,7 @@ books:                            # Словарь путей ко всем де
   main_book: "./engines/book.bin"
   perfect_book: "./engines/book.bin"
 
-online_moves:                     # Секция облачных баз/дебютов (добавлено поле only_with_wins и все поля BotLi)
+online_moves:                     # Секция облачных баз/дебютов (добавлено поле selection в opening_explorer)
   max_out_of_book_moves: 10
   max_retries: 2
   max_depth: 20
@@ -70,6 +70,7 @@ online_moves:                     # Секция облачных баз/деб�
     source: "masters"
     player_name: ""
     sort: "winrate"
+    selection: "winrate"
     min_games: 10
     only_with_wins: false
     only_without_book: false

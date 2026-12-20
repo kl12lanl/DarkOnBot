@@ -15,14 +15,15 @@ jobs:
       - name: Скачиваем репозиторий DarkOnBot
         uses: actions/checkout@v4
 
-      - name: Скачиваем движок AlphaFish v2.0 из kl12lanl/alphasfish
+      - name: Скачиваем движок AlphaFish v2.0 и дебютную книгу из kl12lanl/alphasfish
         uses: actions/checkout@v4
         with:
           repository: kl12lanl/alphasfish
           path: alphafish_src
 
-      - name: Компилируем ./engines/alphafish (AVX2 + Opt-Level 3)
+      - name: Компилируем ./engines/alphafish и распаковываем дебютную книгу Perfect 2021
         run: |
+          sudo apt-get update && sudo apt-get install -y p7zip-full
           cd alphafish_src
           RUSTFLAGS="-C target-cpu=native -C opt-level=3" cargo build --release
           cd ..
@@ -30,17 +31,29 @@ jobs:
           cp alphafish_src/target/release/custom_fish_rust engines/alphafish
           chmod +x engines/alphafish
           cp alphafish_src/custom_net.nnue engines/custom_net.nnue
-          if [ -f alphafish_src/book.bin ]; then cp alphafish_src/book.bin engines/book.bin; fi
+
+          if [ -f "alphafish_src/c++files/Perfect 2021.7z" ]; then
+            7z x "alphafish_src/c++files/Perfect 2021.7z" -oengines/ -y
+            BOOK_FILE=$(find engines -maxdepth 2 -name "*.bin" | head -n 1)
+            if [ -n "$BOOK_FILE" ] && [ "$BOOK_FILE" != "engines/book.bin" ]; then
+              cp "$BOOK_FILE" engines/book.bin
+            fi
+          elif [ -f "alphafish_src/book.bin" ]; then
+            cp alphafish_src/book.bin engines/book.bin
+          fi
+          ls -lh engines/
 
       - name: Устанавливаем Python зависимости DarkOnBot
         run: |
           pip install -r requirements.txt
 
-      - name: Подставляем LICHESS_TOKEN в config.yml и запускаем DarkOnBot
+      - name: Подставляем LICHESS_KEY / LICHESS_TOKEN и запускаем DarkOnBot
         env:
-          LICHESS_TOKEN: ${{ secrets.LICHESS_KEY }}
+          LICHESS_KEY: ${{ secrets.LICHESS_KEY }}
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
         run: |
-          sed -i "s|ENV_TOKEN|${LICHESS_KEY}|g" config.yml
+          ACTUAL_TOKEN="${LICHESS_KEY:-$LICHESS_TOKEN}"
+          sed -i "s|ENV_TOKEN|${ACTUAL_TOKEN}|g" config.yml
           HOURS="${{ github.event.inputs.duration_hours }}"
           SECS=$((HOURS * 3600))
           timeout "${SECS}s" python3 -u user_interface.py --upgrade matchmaking || true

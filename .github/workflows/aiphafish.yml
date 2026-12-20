@@ -39,7 +39,7 @@ jobs:
         run: |
           pip install -r requirements.txt
 
-      - name: Автоматически дополняем config.yml всеми полями из config.py и запускаем бота
+      - name: Настраиваем matchmaking.types и запускаем DarkOnBot
         env:
           LICHESS_KEY: ${{ secrets.LICHESS_KEY }}
           LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
@@ -65,7 +65,8 @@ jobs:
               "use_for_variants": False,
               "max_depth": 20,
               "max_moves": 20,
-              "timeout": 5,
+              "timeout": 30,
+              "delay": 10,
               "priority": 100,
               "min_time": 20,
               "move_quality": "good",
@@ -78,6 +79,26 @@ jobs:
               "bullet_with_increment_only": False,
               "bot_modes": ["casual", "rated"],
               "human_modes": ["casual", "rated"],
+              "types": {
+                  "bullet_1_0": {
+                      "tc": "1+0",
+                      "rated": True,
+                      "variant": "standard",
+                      "weight": 60,
+                      "multiplier": 1.0,
+                      "min_rating_diff": -350,
+                      "max_rating_diff": 350,
+                  },
+                  "blitz_3_0": {
+                      "tc": "3+0",
+                      "rated": True,
+                      "variant": "standard",
+                      "weight": 40,
+                      "multiplier": 1.0,
+                      "min_rating_diff": -350,
+                      "max_rating_diff": 350,
+                  },
+              },
           }
 
           last_sec, last_key = None, None
@@ -87,7 +108,7 @@ jobs:
                   with open("config.yml", "w", encoding="utf-8") as f:
                       yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)
                   Config.from_yaml("config.yml")
-                  print("[OK] config.yml полностью прошёл валидацию!")
+                  print("[OK] config.yml полностью готов, типы матчей настроены!")
                   break
               except (RuntimeError, TypeError) as e:
                   msg = str(e)
@@ -96,11 +117,11 @@ jobs:
                       if "list" in msg:
                           cfg[last_sec][last_key] = ["casual", "rated"] if "mode" in last_key else []
                       elif "dict" in msg:
-                          cfg[last_sec][last_key] = {}
+                          cfg[last_sec][last_key] = defaults.get(last_key, {})
                       elif "str" in msg:
-                          cfg[last_sec][last_key] = "none"
+                          cfg[last_sec][last_key] = "weighted_random"
                       elif "int" in msg:
-                          cfg[last_sec][last_key] = 0
+                          cfg[last_sec][last_key] = 15
                       continue
 
                   m = re.search(r'`online_moves` `(\w+)` field `(\w+)`', msg)

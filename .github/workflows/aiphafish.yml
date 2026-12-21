@@ -15,13 +15,13 @@ jobs:
       - name: Скачиваем репозиторий DarkOnBot
         uses: actions/checkout@v4
 
-      - name: Скачиваем движок AlphaFish v2.0 и дебютную книгу из kl12lanl/alphasfish
+      - name: Скачиваем движок AlphaFish v2.0, нейросеть noksiy.nnue и книгу book.bin из kl12lanl/alphasfish
         uses: actions/checkout@v4
         with:
           repository: kl12lanl/alphasfish
           path: alphafish_src
 
-      - name: Компилируем ./engines/alphafish и копируем нейросеть и книгу
+      - name: Компилируем ./engines/alphafish и копируем noksiy.nnue + book.bin
         run: |
           cd alphafish_src
           RUSTFLAGS="-C target-cpu=native -C opt-level=3" cargo build --release
@@ -29,7 +29,14 @@ jobs:
           mkdir -p engines
           cp alphafish_src/target/release/custom_fish_rust engines/alphafish
           chmod +x engines/alphafish
-          cp alphafish_src/custom_net.nnue engines/custom_net.nnue
+
+          if [ -f "alphafish_src/noksiy.nnue" ]; then
+            cp alphafish_src/noksiy.nnue engines/noksiy.nnue
+            cp alphafish_src/noksiy.nnue engines/custom_net.nnue
+          elif [ -f "alphafish_src/custom_net.nnue" ]; then
+            cp alphafish_src/custom_net.nnue engines/custom_net.nnue
+          fi
+
           if [ -f "alphafish_src/book.bin" ]; then
             cp alphafish_src/book.bin engines/book.bin
           fi
@@ -39,7 +46,7 @@ jobs:
         run: |
           pip install -r requirements.txt
 
-      - name: Настраиваем matchmaking.types и запускаем DarkOnBot
+      - name: Настраиваем config.yml (4 потока Lazy SMP + матчмейкинг) и запускаем DarkOnBot
         env:
           LICHESS_KEY: ${{ secrets.LICHESS_KEY }}
           LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
@@ -54,6 +61,13 @@ jobs:
 
           with open("config.yml", "r", encoding="utf-8") as f:
               cfg = yaml.safe_load(f)
+
+          # Включаем 4 потока Lazy SMP и 256 МБ хеша для максимального NPS
+          uci_opts = cfg.setdefault("engines", {}).setdefault("standard", {}).setdefault("uci_options", {})
+          uci_opts["Hash"] = 256
+          uci_opts["Threads"] = 4
+          uci_opts["OwnBook"] = True
+          uci_opts["SyzygyEnabled"] = True
 
           defaults = {
               "selection": "weighted_random",
@@ -108,7 +122,7 @@ jobs:
                   with open("config.yml", "w", encoding="utf-8") as f:
                       yaml.safe_dump(cfg, f, sort_keys=False, allow_unicode=True)
                   Config.from_yaml("config.yml")
-                  print("[OK] config.yml полностью готов, типы матчей настроены!")
+                  print("[OK] config.yml полностью готов, 4 потока и noksiy.nnue подключены!")
                   break
               except (RuntimeError, TypeError) as e:
                   msg = str(e)
